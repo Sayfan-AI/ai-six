@@ -4,8 +4,8 @@
 cd "$(dirname "${BASH_SOURCE[0]}")/py"
 
 # Activate venv if not active already
-if [[ -z "$VIRTUAL_ENV" || "$VIRTUAL_ENV" != *"ai-six/py/venv" ]]; then
-  source venv/bin/activate
+if [[ -z "$VIRTUAL_ENV" || "$VIRTUAL_ENV" != *"ai-six/py/.venv" ]]; then
+  source .venv/bin/activate
 fi
 
 echo "virtualenv: ${VIRTUAL_ENV}"
@@ -15,7 +15,7 @@ echo "virtualenv: ${VIRTUAL_ENV}"
 mkdir -p memory/cli memory/slack memory/chainlit
 
 if [[ "$1" == "update" ]]; then
-  pip install -r py/requirements.txt
+  uv sync --extra dev
 elif [[ "$1" == "cli" ]]; then
   shift  # Drops the first argument ("cli")
   python -m frontend.cli.ai6 "$@"

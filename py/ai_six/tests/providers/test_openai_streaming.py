@@ -17,7 +17,12 @@ class TestOpenAIStreaming(unittest.TestCase):
             self.skipTest("OPENAI_API_KEY environment variable not set")
             
         self.api_key = os.environ['OPENAI_API_KEY']
-        self.provider = OpenAIProvider(self.api_key)
+        # OPENAI_BASE_URL and OPENAI_MODEL point the test at an OpenAI-compatible API such as FreeAI
+        self.provider = OpenAIProvider(
+            self.api_key,
+            base_url=os.environ.get('OPENAI_BASE_URL'),
+            default_model=os.environ.get('OPENAI_MODEL', 'gpt-4o'),
+        )
     
     @patch('openai.OpenAI')
     def test_stream_method_exists(self, mock_openai):

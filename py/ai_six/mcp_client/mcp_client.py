@@ -1,5 +1,6 @@
 import asyncio
 import os
+import sys
 from contextlib import AsyncExitStack
 from urllib.parse import urlparse
 
@@ -36,7 +37,8 @@ class MCPClient:
         else:
             # Local file-based server
             if server_path_or_url.endswith('.py'):
-                command = "python"
+                # Run Python servers with the current interpreter so they see the same venv
+                command = sys.executable
             elif server_path_or_url.endswith('.sh'):
                 command = "bash"
             elif server_path_or_url.endswith('.js'):

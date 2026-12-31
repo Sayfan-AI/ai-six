@@ -36,7 +36,7 @@ dependencies = [
     "toml",
     "anthropic",
     "requests",
-    "a2a-sdk[http-server]",
+    "a2a-sdk[http-server]<1",
     "kubernetes",
 ]
 dynamic = ["version"]
@@ -66,3 +66,10 @@ include = [
     "../README.md",
     "../LICENSE",
 ]
+
+[tool.uv]
+# Personal project: always resolve from public PyPI, overriding any user-level (e.g. corporate mirror) index
+[[tool.uv.index]]
+name = "pypi"
+url = "https://pypi.org/simple"
+default = true

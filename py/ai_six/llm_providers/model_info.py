@@ -11,6 +11,7 @@ Model information can be collected manually from the following sources:
 https://ollama.com/models
 https://platform.openai.com/docs/models
 https://docs.anthropic.com/en/docs/about-claude/models
+https://www.freeai.com/docs
 """
 
 # Dictionary mapping model IDs to their metadata
@@ -28,13 +29,30 @@ model_info = {
         "description": "GPT-4o with 128K context (16k max output tokens)"
     },
     
+    # FreeAI (https://www.freeai.com/api/v1) OpenAI-compatible auto routes
+    "auto/coding:free": {
+        "context_window_size": 128000,
+        "provider": "openai",
+        "description": "FreeAI auto route for code, tests and debugging (16k default max output tokens)"
+    },
+    "auto/chat:free": {
+        "context_window_size": 128000,
+        "provider": "openai",
+        "description": "FreeAI auto route for short questions and fast replies"
+    },
+    "auto/reasoning:free": {
+        "context_window_size": 128000,
+        "provider": "openai",
+        "description": "FreeAI auto route for problems that benefit from extra reasoning"
+    },
+
     # Qwen models
     "qwen2.5-coder:32b": {
         "context_window_size": 128000,
         "provider": "ollama",
         "description": "Qwen 2.5 Coder 32B"
     },
-    "qwen3:32b": {
+    "qwen3.6:35b-a3b-coding-nvfp4": {
         "context_window_size": 128000,
         "provider": "ollama",
         "description": "Qwen 3 32B"

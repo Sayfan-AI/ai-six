@@ -82,11 +82,16 @@ class Agent:
         )
         if not self.llm_providers:
             raise ValueError("No LLM providers found or initialized")
-        self.model_provider_map = {
-            model_id: llm_provider
-            for llm_provider in self.llm_providers
-            for model_id in llm_provider.models
-        }
+        # Skip providers that can't list models (e.g. Ollama not running) instead of failing startup
+        self.model_provider_map = {}
+        for llm_provider in self.llm_providers:
+            try:
+                model_ids = llm_provider.models
+            except Exception as e:
+                print(f"Warning: skipping LLM provider {type(llm_provider).__name__}: {e}")
+                continue
+            for model_id in model_ids:
+                self.model_provider_map[model_id] = llm_provider
 
         # Initialize session and session manager first
         self.session_manager = SessionManager(config.memory_dir)

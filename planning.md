@@ -10,7 +10,7 @@ It is focused on tool use and management.
 
 Look into the Google ecosystem for LLMs and tools.
 
-- Gemini 3 Pro is arguably the best LLM available today.
+- Gemini 3.5 Pro
 - Look into their OpenAI compatibility layer
 - If it doesn't work then build a native Gemini LLM provider
 - Look into context optimization (codebooks, deltas for editing operations, smart per request context management,
@@ -31,6 +31,8 @@ https://elevenlabs.io
 They have a free plan of 10-15 minutes per month, which is good for testing.
 
 Check out [DevSpace](https://www.devspace.sh) for hot reloading k8s workloads
+
+For running local check out https://github.com/JustVugg/colibri (GLM 5.2 runing on a single C file engine) 
 
 ## Software Development Life Cycle
 
