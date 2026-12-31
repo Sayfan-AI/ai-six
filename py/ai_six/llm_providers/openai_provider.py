@@ -44,6 +44,20 @@ class OpenAIProvider(LLMProvider):
             }
         }
 
+    @classmethod
+    def _message2dict(cls, msg: Message) -> dict:
+        """Convert a Message to Chat Completions format.
+
+        Drops internal fields (usage) and None values: strict OpenAI-compatible
+        APIs (e.g. FreeAI) reject replayed assistant messages with "tool_calls": null.
+        """
+        msg_dict = {k: v for k, v in asdict(msg).items() if k != 'usage' and v is not None}
+        if getattr(msg, 'tool_calls', None):
+            msg_dict['tool_calls'] = [cls._tool_call2dict(tc) for tc in msg.tool_calls]
+        else:
+            msg_dict.pop('tool_calls', None)
+        return msg_dict
+
     def send(self, messages: list[Message], tool_dict: dict[str, Tool], model: str | None = None) -> AssistantMessage:
         """
         Send a message to the OpenAI LLM and receive a response.
@@ -61,13 +75,7 @@ class OpenAIProvider(LLMProvider):
         tool_data = [self._tool2dict(tool) for tool in tool_dict.values()]
 
         # Convert Message objects to dictionaries for OpenAI API
-        message_dicts = []
-        for msg in messages:
-            msg_dict = asdict(msg)
-            # Convert tool_calls to OpenAI format if present
-            if hasattr(msg, 'tool_calls') and msg.tool_calls:
-                msg_dict['tool_calls'] = [self._tool_call2dict(tc) for tc in msg.tool_calls]
-            message_dicts.append(msg_dict)
+        message_dicts = [self._message2dict(msg) for msg in messages]
         
         response = self.client.chat.completions.create(
             model=model,
@@ -112,13 +120,7 @@ class OpenAIProvider(LLMProvider):
         tool_data = [self._tool2dict(tool) for tool in tool_dict.values()]
 
         # Convert Message objects to dictionaries for OpenAI API
-        message_dicts = []
-        for msg in messages:
-            msg_dict = asdict(msg)
-            # Convert tool_calls to OpenAI format if present
-            if hasattr(msg, 'tool_calls') and msg.tool_calls:
-                msg_dict['tool_calls'] = [self._tool_call2dict(tc) for tc in msg.tool_calls]
-            message_dicts.append(msg_dict)
+        message_dicts = [self._message2dict(msg) for msg in messages]
 
         # Create a streaming response with usage statistics
         stream = self.client.chat.completions.create(
