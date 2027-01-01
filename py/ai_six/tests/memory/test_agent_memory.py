@@ -90,6 +90,20 @@ class TestAgentMemory(unittest.TestCase):
         # Create an agent with the config
         self.agent = Agent(self.config)
         
+    def test_enabled_tools_limit_memory_tools(self):
+        """enabled_tools applies to the built-in session tools too."""
+        self.config.enabled_tools = ["get_session_id"]
+        self.mock_tool_manager.return_value = {}
+        agent = Agent(self.config)
+        self.assertEqual(sorted(agent.tool_dict), ["get_session_id"])
+
+    def test_disabled_tools_remove_memory_tools(self):
+        self.config.disabled_tools = ["delete_session"]
+        self.mock_tool_manager.return_value = {}
+        agent = Agent(self.config)
+        self.assertNotIn("delete_session", agent.tool_dict)
+        self.assertIn("list_sessions", agent.tool_dict)
+
     def tearDown(self):
         # Stop the patchers
         self.discover_patcher.stop()

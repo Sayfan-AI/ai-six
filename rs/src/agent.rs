@@ -53,6 +53,8 @@ pub struct Agent {
     last_context_tokens: Option<u64>,
     /// A session requested by load_session, switched to once the current message is answered.
     pending_session: Option<Session>,
+    /// The built-in session tools this agent offers (all of MEMORY_TOOLS unless filtered).
+    memory_tools: Vec<&'static str>,
 }
 
 impl Agent {
@@ -83,7 +85,14 @@ impl Agent {
             summary_threshold_ratio: DEFAULT_SUMMARY_THRESHOLD_RATIO,
             last_context_tokens: None,
             pending_session: None,
+            memory_tools: MEMORY_TOOLS.to_vec(),
         }
+    }
+
+    /// Keep only the built-in session tools for which `keep` returns true
+    /// (the builder applies `enabled_tools`/`disabled_tools` this way).
+    pub fn retain_memory_tools(&mut self, keep: impl Fn(&str) -> bool) {
+        self.memory_tools.retain(|name| keep(name));
     }
 
     pub fn model(&self) -> &str {
@@ -94,7 +103,7 @@ impl Agent {
         self.tools
             .iter()
             .map(|t| t.name())
-            .chain(MEMORY_TOOLS.iter().copied())
+            .chain(self.memory_tools.iter().copied())
             .collect()
     }
 
@@ -128,6 +137,9 @@ impl Agent {
                 &session_id_param,
             ),
         ] {
+            if !self.memory_tools.contains(&name) {
+                continue;
+            }
             specs.push(json!({"type": "function", "function": {
                 "name": name, "description": description, "parameters": parameters}}));
         }
@@ -191,7 +203,7 @@ impl Agent {
                 Err(e) => return format!("Error: invalid JSON arguments for {}: {e}", call.name),
             }
         };
-        let result = if MEMORY_TOOLS.contains(&call.name.as_str()) {
+        let result = if self.memory_tools.contains(&call.name.as_str()) {
             self.run_memory_tool(&call.name, &args)
         } else {
             match self.tools.iter().find(|t| t.name() == call.name) {

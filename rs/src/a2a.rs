@@ -281,7 +281,8 @@ impl Tool for A2aSkillTool {
         let task_id = args
             .get("task_id")
             .and_then(Value::as_str)
-            .filter(|id| !id.is_empty());
+            // Models sometimes fill optional fields with placeholders
+            .filter(|id| !matches!(id.trim().to_lowercase().as_str(), "" | "none" | "null"));
         self.client.send(str_arg(args, "message")?, task_id)
     }
 }

@@ -118,6 +118,7 @@ pub fn build_agent(config: &Config, options: &BuildOptions) -> Result<Built> {
         config.system_prompt.clone(),
     );
     agent.name = config.name.clone();
+    agent.retain_memory_tools(|name| config.tool_enabled(name));
     agent.summary_threshold_ratio = config.summary_threshold_ratio;
     if let Some(size) = config.context_window_size {
         agent.context_window = size;
@@ -295,5 +296,28 @@ mod tests {
             built.agent.session.messages[0].content.as_deref(),
             Some("You coordinate.")
         );
+    }
+
+    #[test]
+    fn enabled_tools_also_limit_session_tools() {
+        let dir = tempfile::tempdir().unwrap();
+        let config = Config::from_value(json!({
+            "default_model_id": "m",
+            "memory_dir": "memory",
+            "provider_config": {"openai": {"api_key": "k", "base_url": "http://localhost:1"}},
+            "enabled_tools": ["read_file", "get_session_id"],
+        }))
+        .unwrap();
+        let mut agent = build_agent(&config, &BuildOptions::new(dir.path(), dir.path()))
+            .unwrap()
+            .agent;
+        assert_eq!(agent.tool_names(), vec!["read_file", "get_session_id"]);
+        let call = crate::message::ToolCall {
+            id: "1".into(),
+            name: "list_sessions".into(),
+            arguments: "{}".into(),
+            required: vec![],
+        };
+        assert!(agent.execute(&call).contains("unknown tool"));
     }
 }

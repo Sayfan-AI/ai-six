@@ -45,6 +45,9 @@ class A2ATool(Tool):
     def run(self, **kwargs) -> str:
         """Execute the A2A skill using the A2AExecutor."""
         task_id = kwargs.get('task_id')
+        # Models sometimes fill optional fields with placeholders
+        if isinstance(task_id, str) and task_id.strip().lower() in ('', 'none', 'null'):
+            task_id = None
         message = kwargs.get('message', '')
 
         executor = A2AManager.get_executor()

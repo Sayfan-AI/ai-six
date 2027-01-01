@@ -54,6 +54,8 @@ class Agent:
         self.name = config.name
         self.description = config.description
         self._agent_configs = config.agents or []
+        self._enabled_tools = config.enabled_tools
+        self._disabled_tools = config.disabled_tools
 
         # Check name uniqueness if name is provided
         if self.name:
@@ -246,11 +248,12 @@ class Agent:
         get_session_id_tool = GetSessionId(self)
         delete_session_tool = DeleteSession(self)
 
-        # Add tools to the agent's tool dictionary
-        self.tool_dict[list_sessions_tool.name] = list_sessions_tool
-        self.tool_dict[load_session_tool.name] = load_session_tool
-        self.tool_dict[get_session_id_tool.name] = get_session_id_tool
-        self.tool_dict[delete_session_tool.name] = delete_session_tool
+        # Add them to the agent's tool dictionary, honoring enabled_tools/disabled_tools
+        enabled = self._enabled_tools
+        disabled = self._disabled_tools or []
+        for tool in (list_sessions_tool, load_session_tool, get_session_id_tool, delete_session_tool):
+            if (enabled is None or tool.name in enabled) and tool.name not in disabled:
+                self.tool_dict[tool.name] = tool
 
 
     def _execute_tools(

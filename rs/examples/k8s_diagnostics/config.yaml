@@ -24,7 +24,7 @@ system_prompt: |
 
   Skills and their parameters:
   - kubernetes_diagnose_issue: issue_description, namespace
-  - kubernetes_resource_health: resource_type (pods, deployments, services or nodes), namespace
+  - kubernetes_resource_health: resource_type (pod, deployment or node), namespace
   - kubernetes_analyze_logs: log_source (a pod name), namespace, time_range (for example 1h)
   - kubernetes_fix_recommendations: issue_type, resource_name, namespace
 
