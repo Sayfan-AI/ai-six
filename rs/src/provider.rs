@@ -13,7 +13,7 @@ use uuid::Uuid;
 
 use crate::message::{Message, ToolCall, Usage};
 
-pub trait LlmProvider {
+pub trait LlmProvider: Send + Sync {
     /// Stream one model turn, calling `on_chunk` with each piece of text as it arrives, and
     /// return the complete assistant message (text, tool calls and usage).
     fn stream(

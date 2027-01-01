@@ -23,6 +23,8 @@ elif [[ "$1" == "rust" ]]; then
   # Tools run in the caller's directory; use rs/config.json if present, else the Python CLI config
   config="$AI6_ROOT/rs/config.json"
   [[ -f "$config" ]] || config="$AI6_ROOT/py/frontend/cli/config.json"
+  # Python MCP servers in mcp_tools_dirs need the venv that has the mcp package
+  export AI6_MCP_PYTHON="${AI6_MCP_PYTHON:-$AI6_ROOT/py/.venv/bin/python}"
   cd "$CALLER_DIR" && cargo run --release --quiet --manifest-path "$AI6_ROOT/rs/Cargo.toml" -- --config "$config" "$@"
 elif [[ "$1" == "cli" ]]; then
   shift  # Drops the first argument ("cli")
