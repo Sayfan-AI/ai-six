@@ -3,9 +3,16 @@ Agentic AI framework focused on ubiquitous tool using.
 
 ![](ai-6.png)
 
-The current implementation is in Python. check out the [py](py/README.MD) directory.
+There are two implementations:
 
-There may be implementations in other languages too, in the near future.
+- Python, the full-featured one: check out the [py](py/README.md) directory.
+- Rust, a newer and leaner port: check out the [rs](rs/README.md) directory.
+
+Both read the same config file format and share the same session files, so either one can resume a session started by the other.
+
+# Tools
+
+Both implementations have a `bash` tool plus `read_file`, `write_file` and `edit_file` (exact-string replacement, which models use far more reliably than `sed` or `patch`). The shell tool covers what the Python version's single-command wrappers (`git`, `kubectl`, `aws`, ...) do. The tool list is not a security boundary: run the agent in a sandbox (container or microVM) and scope its credentials and network access.
 
 See this [link](https://deepwiki.com/Sayfan-AI/ai-six) for a super-deep dive into the project.
 
@@ -13,7 +20,18 @@ See this [link](https://deepwiki.com/Sayfan-AI/ai-six) for a super-deep dive int
 
 Obviously, it delegates all the heavy lifting to an LLM provider. At the moment it is OpenAI-compatible or Ollama local models.
 
-For OpenAI-compatible LLM providers the environment variable `OPENAI_API_KEY` must be set.
+For OpenAI-compatible LLM providers the environment variable `OPENAI_API_KEY` must be set. To use another OpenAI-compatible service, set `base_url` and the model in the config. For example, for [FreeAI](https://www.freeai.com/docs):
+
+```json
+"default_model_id": "auto/coding:free",
+"provider_config": {
+  "openai": {
+    "api_key": "${OPENAI_API_KEY}",
+    "base_url": "https://www.freeai.com/api/v1",
+    "default_model": "auto/coding:free"
+  }
+}
+```
 
 # Installation & Usage
 

@@ -1,0 +1,34 @@
+name: Run Tests on Rust Changes
+
+on:
+  pull_request:
+    paths:
+      - 'rs/**'
+  push:
+    branches:
+      - main
+    paths:
+      - 'rs/**'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v6
+
+    - name: Install Rust
+      run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
+
+    - name: Check formatting
+      working-directory: rs
+      run: cargo fmt --check
+
+    - name: Clippy
+      working-directory: rs
+      run: cargo clippy --all-targets -- -D warnings
+
+    - name: Run tests
+      working-directory: rs
+      run: cargo test

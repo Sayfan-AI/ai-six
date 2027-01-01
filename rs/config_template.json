@@ -1,0 +1,13 @@
+{
+  "default_model_id": "auto/coding:free",
+  "memory_dir": "${HOME}/git/ai-six/memory/cli",
+  "provider_config": {
+    "openai": {
+      "api_key": "${OPENAI_API_KEY}",
+      "base_url": "https://www.freeai.com/api/v1"
+    }
+  }
+  // Optional:
+  // "system_prompt": "You are a helpful assistant.",
+  // "enabled_tools": ["bash", "read_file"]   or   "disabled_tools": ["write_file"]
+}

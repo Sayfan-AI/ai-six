@@ -98,7 +98,8 @@ def main():
 
 
     finally:
-        # Save the session when we're done
+        # Save the session when we're done (checkpoints only save every checkpoint_interval messages)
+        agent.session.save()
         print(f"Session saved with ID: {agent.get_session_id()}")
 
 if __name__ == '__main__':

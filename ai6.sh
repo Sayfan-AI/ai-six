@@ -1,7 +1,9 @@
 #!/bin/bash
 
-# Change dir to the py directory of AI-6
-cd "$(dirname "${BASH_SOURCE[0]}")/py"
+# Remember where we were called from, then change dir to the py directory of AI-6
+CALLER_DIR="$PWD"
+AI6_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$AI6_ROOT/py"
 
 # Activate venv if not active already
 if [[ -z "$VIRTUAL_ENV" || "$VIRTUAL_ENV" != *"ai-six/py/.venv" ]]; then
@@ -16,6 +18,12 @@ mkdir -p memory/cli memory/slack memory/chainlit
 
 if [[ "$1" == "update" ]]; then
   uv sync --extra dev
+elif [[ "$1" == "rust" ]]; then
+  shift  # Drops the first argument ("rust")
+  # Tools run in the caller's directory; use rs/config.json if present, else the Python CLI config
+  config="$AI6_ROOT/rs/config.json"
+  [[ -f "$config" ]] || config="$AI6_ROOT/py/frontend/cli/config.json"
+  cd "$CALLER_DIR" && cargo run --release --quiet --manifest-path "$AI6_ROOT/rs/Cargo.toml" -- --config "$config" "$@"
 elif [[ "$1" == "cli" ]]; then
   shift  # Drops the first argument ("cli")
   python -m frontend.cli.ai6 "$@"
@@ -34,7 +42,7 @@ elif [[ "$1" == "list-conversations" ]]; then
   echo "Chainlit conversations:"
   ls -1 memory/chainlit/conversations/ 2>/dev/null | sed 's/\.json$//' || echo "  No conversations found"
 else
-  echo 'Usage: ai6.sh <cli | slack | chainlit | list-conversations> [--debug]'
+  echo 'Usage: ai6.sh <cli | rust | slack | chainlit | list-conversations | update> [--debug]'
   echo
   echo 'CLI options:'
   echo '  ai6.sh cli                     Start a new conversation'

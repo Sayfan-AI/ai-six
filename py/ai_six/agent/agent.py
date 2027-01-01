@@ -591,6 +591,9 @@ class Agent:
 
             if tool_calls_handled and message:
                 continuation = self._send(model_id, on_tool_call_func)
+                # Record the final answer so the next turn (and the saved session) includes it
+                self.session.add_message(AssistantMessage(content=continuation))
+                self._checkpoint_if_needed()
                 if continuation:
                     if on_chunk_func:
                         on_chunk_func(f"{continuation}")

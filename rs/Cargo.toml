@@ -1,0 +1,27 @@
+[package]
+name = "ai-six"
+version = "0.1.0"
+edition = "2024"
+description = "AI-6: agentic AI focused on tool use (Rust version)"
+license = "MIT"
+rust-version = "1.85"
+
+[dependencies]
+anyhow = "1.0.105"
+clap = { version = "4.6.10", features = ["derive"] }
+libc = "0.2.192"
+reqwest = { version = "0.13.6", default-features = false, features = ["blocking", "json", "rustls"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.158"
+uuid = { version = "1.30.1", features = ["v4"] }
+
+[dev-dependencies]
+tempfile = "3.27.0"
+
+[lib]
+name = "ai_six"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ai6"
+path = "src/main.rs"
