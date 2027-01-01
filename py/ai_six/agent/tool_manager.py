@@ -63,7 +63,9 @@ def get_tool_dict(tool_config: ToolConfig, agent_configs: list[Config] = None) -
     return {tool.name: tool for tool in tools}
 
 
-def configure_a2a_integration(tool_dict: dict[str, Tool], memory_dir: str, session_id: str, message_injector) -> dict[str, Tool]:
+def configure_a2a_integration(tool_dict: dict[str, Tool], memory_dir: str, session_id: str, message_injector,
+                              enabled_tools: Optional[list[str]] = None,
+                              disabled_tools: Optional[list[str]] = None) -> dict[str, Tool]:
     """Configure A2A integration if A2A tools are present.
     
     Args:
@@ -71,6 +73,8 @@ def configure_a2a_integration(tool_dict: dict[str, Tool], memory_dir: str, sessi
         memory_dir: Directory for A2A state persistence
         session_id: Session ID for A2A integration
         message_injector: Callback function for injecting SystemMessages
+        enabled_tools: If not None, only add the task tools named here
+        disabled_tools: If not None, don't add the task tools named here
         
     Returns:
         Updated tool dictionary with A2A task management tools
@@ -98,12 +102,14 @@ def configure_a2a_integration(tool_dict: dict[str, Tool], memory_dir: str, sessi
     task_message_tool = A2ATaskMessageTool()
     task_status_tool = A2ATaskStatusTool()
     
-    # Add task tools to tool dictionary
+    # Add task tools to tool dictionary, honoring enabled_tools/disabled_tools
+    task_tools = _filter_tools(
+        [task_list_tool, task_cancel_tool, task_message_tool, task_status_tool],
+        enabled_tools, disabled_tools,
+    )
     updated_tool_dict = tool_dict.copy()
-    updated_tool_dict[task_list_tool.name] = task_list_tool
-    updated_tool_dict[task_cancel_tool.name] = task_cancel_tool
-    updated_tool_dict[task_message_tool.name] = task_message_tool
-    updated_tool_dict[task_status_tool.name] = task_status_tool
+    for tool in task_tools:
+        updated_tool_dict[tool.name] = tool
     
     return updated_tool_dict
 

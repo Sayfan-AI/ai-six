@@ -9,10 +9,17 @@ stream_mode = True
 show_tool_calls = False
 
 def get_user_input():
-    user_input = input("👤 [You]: ")
-    if user_input.lower() == 'exit':
-        return None
-    return user_input
+    """Read the next message; None ends the chat (exit, Ctrl-D, Ctrl-C or end of piped input)."""
+    while True:
+        try:
+            user_input = input("👤 [You]: ")
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return None
+        if user_input.strip().lower() == 'exit':
+            return None
+        if user_input.strip():
+            return user_input
 
 def handle_response(response):
     print(f"\n[AI-6]: {response}")

@@ -112,7 +112,9 @@ class Agent:
             self.tool_dict, 
             config.memory_dir, 
             self.session.session_id, 
-            inject_system_message
+            inject_system_message,
+            enabled_tools=config.enabled_tools,
+            disabled_tools=config.disabled_tools,
         )
 
         # Session-related attributes
