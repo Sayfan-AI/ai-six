@@ -1,6 +1,6 @@
 # AI-6 (Rust)
 
-A lean Rust port of [AI-6](../README.md). The first version proves the core loop end to end:
+A lean Rust port of [AI-6](../README.md), with the same config and session formats. It covers:
 
 - An OpenAI-compatible Chat Completions provider with streaming, which works with OpenAI, [FreeAI](https://www.freeai.com/docs) and Ollama (`http://localhost:11434/v1`).
 - The agent loop: stream a reply, run the requested tools, send the results back, and repeat until the model answers (at most 50 model calls per message).
@@ -42,6 +42,10 @@ remote_mcp_servers:
 
 ## Tools
 
+Every agent gets the built-in and session tools; the others come from the config. `enabled_tools` (only these) or `disabled_tools` (all but these) filter all of them, including the session and A2A task tools, and each sub-agent can set its own list.
+
+### Built-in tools
+
 | Tool | What it does |
 |--|--|
 | `bash` | Runs `bash -c` in the working directory and returns stdout, stderr and the exit code. Kills the whole process group after `timeout_seconds` (default 120, max 600). Output over 30,000 bytes per stream is truncated in the middle. |
@@ -50,6 +54,40 @@ remote_mcp_servers:
 | `edit_file` | Replaces an exact string, which must be unique unless `replace_all` is set. |
 
 The Python version has the same four tools with the same behavior; the tests in both are mirrored.
+
+### Session (memory) tools
+
+| Tool | What it does |
+|--|--|
+| `list_sessions` | Lists the saved sessions in `memory_dir`, with their titles. |
+| `get_session_id` | Returns the current session's ID. |
+| `load_session` | Switches to a saved session (`session_id`) once the current reply is done. |
+| `delete_session` | Deletes a saved session (`session_id`); the current session can't be deleted. |
+
+Sessions are JSON files in `memory_dir` (default `memory/` next to the config), shared with the Python version: a session started by one CLI can be resumed with `-s <id>` in the other.
+
+### Sub-agent tools
+
+Each entry in `agents` becomes an `agent_<name>` tool with one `message` parameter; its `description` tells the parent when to use it. A sub-agent is a full agent with its own session, system prompt, model and tool list, inheriting whatever it doesn't set from its parent:
+
+```yaml
+agents:
+  - name: developer
+    description: Writes and edits code.
+    system_prompt: You are a careful Rust developer.
+    enabled_tools: [bash, read_file, write_file, edit_file]
+  - name: tester
+    description: Runs the tests and reports failures.
+    enabled_tools: [bash, read_file]
+```
+
+See `examples/cli_program_builder` for a project manager with developer and tester sub-agents.
+
+### MCP and A2A tools
+
+- MCP servers (`mcp_tools_dirs`, `mcp_servers`, `remote_mcp_servers`) contribute their tools under the names the server gives them.
+- Each skill of an A2A agent in `a2a_servers` becomes a `<server>_<skill name>` tool, with characters other than letters, digits, `_` and `-` replaced by `_` (k8s-ai's "Kubernetes Diagnostics" skill on server `kind-k8s-ai` is `kind-k8s-ai_Kubernetes_Diagnostics`). It takes a `message` and an optional `task_id` to continue a task. Give `api_key` for agents that need a bearer token.
+- With any A2A server configured, `a2a_task_status` and `a2a_task_cancel` (`server`, `task_id`) manage tasks still running after `task_timeout` seconds. The Python version also has `a2a_list_tasks` and `a2a_send_message`, because its tasks run in the background.
 
 ## Development
 
