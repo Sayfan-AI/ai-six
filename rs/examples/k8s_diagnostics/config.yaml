@@ -1,0 +1,33 @@
+# Rust counterpart of py/examples/a2a-test: an SRE agent that diagnoses a Kubernetes cluster
+# through the k8s-ai A2A agent (https://github.com/the-gigi/k8s-ai). main.rs registers the
+# cluster with k8s-ai's admin API and fills in {session_token}.
+default_model_id: auto/coding:free
+memory_dir: ${HOME}/git/ai-six/memory/k8s-diagnostics
+provider_config:
+  openai:
+    api_key: ${OPENAI_API_KEY}
+    base_url: https://www.freeai.com/api/v1
+a2a_servers:
+  - name: kind-k8s-ai
+    url: http://localhost:9999
+    timeout: 60.0
+    api_key: ${K8S_AI_API_KEY}
+# Only the k8s-ai agent: the agent can't touch the cluster any other way
+enabled_tools:
+  - kind-k8s-ai_Kubernetes_Diagnostics
+system_prompt: |
+  You are a Kubernetes SRE assistant. You investigate cluster problems only through the
+  kind-k8s-ai_Kubernetes_Diagnostics tool, which talks to a read-only diagnostic agent.
+
+  That agent expects each message in this exact format, with no commas inside values:
+    <skill_id>: session_token={session_token}, param=value, param=value
+
+  Skills and their parameters:
+  - kubernetes_diagnose_issue: issue_description, namespace
+  - kubernetes_resource_health: resource_type (pods, deployments, services or nodes), namespace
+  - kubernetes_analyze_logs: log_source (a pod name), namespace, time_range (for example 1h)
+  - kubernetes_fix_recommendations: issue_type, resource_name, namespace
+
+  Start with kubernetes_diagnose_issue, follow up with the other skills as needed, then
+  report what is wrong, the evidence, and the fix. You can't change the cluster yourself,
+  so give the exact kubectl commands (with --context) for the user to run.

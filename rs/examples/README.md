@@ -10,5 +10,6 @@ Run them from `rs/` with `cargo run --example <name>`. They all use FreeAI's fre
 | `a2a_echo` | Another agent's skills as tools over A2A (`echo_agent.py`, stdlib-only Python), including a long-running task | `cargo run --example a2a_echo` |
 | `github_analyzer` | A config-file agent with a templated system prompt, using `gh` through `bash`; port of `py/examples/github-analyzer` | `cargo run --example github_analyzer -- <github_username>` |
 | `cli_program_builder` | Multi-agent: a project manager with developer and tester sub-agents that build a Rust CLI program; counterpart of `py/examples/cli-program-builder` | `cargo run --example cli_program_builder -- --output-dir /tmp/projects "a CLI that ..."` |
+| `k8s_diagnostics` | An SRE agent that diagnoses a Kubernetes cluster through the [k8s-ai](https://github.com/the-gigi/k8s-ai) A2A agent, registering the cluster with a read-only kubeconfig first; counterpart of `py/examples/a2a-test`. Needs a running `k8s-ai-server` and `K8S_AI_API_KEY` | `cargo run --example k8s_diagnostics -- [--kubeconfig PATH] ["problem"]` |
 
 `github_analyzer` needs an authenticated `gh` CLI. `cli_program_builder` needs `cargo`; without a description it asks interactively.
